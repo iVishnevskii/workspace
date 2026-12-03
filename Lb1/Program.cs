@@ -13,25 +13,38 @@ namespace Lb1
 		/// <param name="args">Аргументы командной строки</param>
 		private static void Main(string[] args)
 		{
-			Console.WriteLine("Ввод данных о человеке");
+			bool continueLoop = true;
 
-			// Вызываем статический метод класса Person для чтения с клавиатуры
-			Person newPerson = Person.ReadFromConsole();
+			while (continueLoop)
+			{
+				// Очищаем консоль перед каждым новым циклом
+				Console.Clear(); 
 
-			Console.WriteLine("\nВывод введенных данных");
+				Console.WriteLine("Ввод данных о человеке");
 
-			// Вызываем метод самого объекта для вывода на экран
-			newPerson.PrintToConsole();
+				Person newPerson = Person.ReadFromConsole();
 
-			Console.WriteLine("\nПроверка генерации случайного человека");
+				Console.WriteLine("\nВывод введенных данных");
 
-			// Вызываем статический метод для генерации случайного человека
-			Person randomPerson = Person.GetRandomPerson();
+				newPerson.PrintToConsole();
 
-			randomPerson.PrintToConsole();
+				Console.WriteLine("\nПроверка генерации случайного человека");
 
-			Console.WriteLine("\nНажмите любую клавишу для выхода...");
-			Console.ReadKey();
+				Person randomPerson = Person.GetRandomPerson();
+
+				randomPerson.PrintToConsole();
+
+				Console.Write("\nХотите выйти? (Y/N): ");
+				string? answer = Console.ReadLine();
+
+				// Если пользователь ввел 'Y' или 'y' (или 'Д'/'д' для русского), выходим из цикла
+				if (!string.IsNullOrEmpty(answer) &&
+					(answer.Trim().ToUpper() == "Y" || answer.Trim().ToUpper() == "Д"))
+				{
+					continueLoop = false;
+				}
+			}
+
 		}
 	}
 }

@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Globalization;
+using System.Linq;
 
 namespace Lb1
 {
@@ -7,8 +9,7 @@ namespace Lb1
 	/// </summary>
 	public class Person
 	{
-		// Статический экземпляр Random для генерации случайных данных
-		// Создается один раз на весь класс
+		// Статический экземпляр генератора случайных чисел
 		private static readonly Random _random = new Random();
 
 		/// <summary>
@@ -34,10 +35,6 @@ namespace Lb1
 		/// <summary>
 		/// Инициализирует новый экземпляр класса <see cref="Person"/>
 		/// </summary>
-		/// <param name="firstName">Имя человека</param>
-		/// <param name="lastName">Фамилия человека</param>
-		/// <param name="age">Возраст человека</param>
-		/// <param name="gender">Пол человека</param>
 		public Person(string firstName, string lastName, int age, Gender gender)
 		{
 			if (firstName == null) throw new ArgumentNullException(nameof(firstName));
@@ -53,7 +50,6 @@ namespace Lb1
 		/// <summary>
 		/// Возвращает строковое представление человека
 		/// </summary>
-		/// <returns>Строка с данными о человеке</returns>
 		public override string ToString()
 		{
 			return $"{LastName} {FirstName}, Возраст: {Age}, Пол: {Gender}";
@@ -72,26 +68,17 @@ namespace Lb1
 
 		/// <summary>
 		/// Запрашивает у пользователя данные и создает на их основе нового человека
+		/// Пол определяется автоматически по окончанию фамилии
 		/// </summary>
-		/// <returns>Новый объект <see cref="Person"/></returns>
 		public static Person ReadFromConsole()
 		{
-			string firstName;
-			do
-			{
-				Console.Write("Введите имя: ");
-				firstName = Console.ReadLine() ?? string.Empty;
-			} while (string.IsNullOrWhiteSpace(firstName));
+			string firstName = ReadNameFromConsole("Введите имя: ");
+			string lastName = ReadNameFromConsole("Введите фамилию: ");
 
-			string lastName;
-			do
-			{
-				Console.Write("Введите фамилию: ");
-				lastName = Console.ReadLine() ?? string.Empty;
-			} while (string.IsNullOrWhiteSpace(lastName));
+			// Автоматически определяем пол по фамилии
+			Gender gender = DetermineGenderByLastName(lastName);
 
 			int age = ReadAgeFromConsole();
-			Gender gender = ReadGenderFromConsole();
 
 			return new Person(firstName, lastName, age, gender);
 		}
@@ -100,21 +87,16 @@ namespace Lb1
 		/// Создает объект <see cref="Person"/> со случайными данными
 		/// Имя и фамилия подбираются в соответствии со случайно выбранным полом
 		/// </summary>
-		/// <returns>Новый человек со случайными данными</returns>
 		public static Person GetRandomPerson()
 		{
-			// 1. Сначала случайно определяем пол
 			Gender gender = (Gender)_random.Next(2);
-
 			string firstName;
 			string lastName;
 
-			// 2. В зависимости от пола выбираем имя и фамилию из соответствующих массивов
 			if (gender == Gender.Male)
 			{
 				string[] maleFirstNames = { "Иван", "Петр", "Алексей", "Дмитрий" };
 				string[] maleLastNames = { "Иванов", "Петров", "Кузнецов", "Соколов" };
-
 				firstName = maleFirstNames[_random.Next(maleFirstNames.Length)];
 				lastName = maleLastNames[_random.Next(maleLastNames.Length)];
 			}
@@ -122,14 +104,30 @@ namespace Lb1
 			{
 				string[] femaleFirstNames = { "Анна", "Мария", "Ольга", "Елена" };
 				string[] femaleLastNames = { "Смирнова", "Сидорова", "Попова", "Михайлова" };
-
 				firstName = femaleFirstNames[_random.Next(femaleFirstNames.Length)];
 				lastName = femaleLastNames[_random.Next(femaleLastNames.Length)];
 			}
 
 			int age = _random.Next(18, 81);
-
 			return new Person(firstName, lastName, age, gender);
+		}
+
+		/// <summary>
+		/// Определяет пол по окончанию фамилии (например, "Иванов" - Male, "Иванова" - Female)
+		/// </summary>
+		private static Gender DetermineGenderByLastName(string lastName)
+		{
+			// Проверяем последнюю букву фамилии
+			char lastChar = char.ToLower(lastName[lastName.Length - 1]);
+
+			// В русском языке женские фамилии обычно заканчиваются на 'а' или 'я'
+			if (lastChar == 'а' || lastChar == 'я')
+			{
+				return Gender.Female;
+			}
+
+			// В противном случае считаем, что это мужская фамилия
+			return Gender.Male;
 		}
 
 		/// <summary>
@@ -147,30 +145,63 @@ namespace Lb1
 					return age;
 				}
 
-				Console.WriteLine("Ошибка: введите целое число от 0 до 150.");
+				Console.WriteLine("Ошибка: введите целое число от 0 до 150 (символы запрещены).");
 			}
 		}
 
 		/// <summary>
-		/// Запрашивает у пользователя пол с проверкой корректности ввода
+		/// Запрашивает у пользователя имя или фамилию с проверкой корректности
 		/// </summary>
-		private static Gender ReadGenderFromConsole()
+		private static string ReadNameFromConsole(string prompt)
 		{
 			while (true)
 			{
-				Console.Write("Введите пол (M - мужской, F - женский): ");
+				Console.Write(prompt);
 				string? input = Console.ReadLine();
 
-				if (input != null)
+				if (string.IsNullOrWhiteSpace(input))
 				{
-					input = input.Trim().ToUpper();
-
-					if (input == "M") return Gender.Male;
-					if (input == "F") return Gender.Female;
+					Console.WriteLine("Ошибка: строка не может быть пустой.");
+					continue;
 				}
 
-				Console.WriteLine("Ошибка: введите 'M' или 'F'.");
+				input = input.Trim();
+				bool isValid = input.All(c => char.IsLetter(c) || c == ' ' || c == '-');
+
+				if (!isValid)
+				{
+					Console.WriteLine("Ошибка: разрешены только русские или английские буквы, а также пробел и дефис.");
+					continue;
+				}
+
+				return FormatToProperCase(input);
 			}
+		}
+
+		/// <summary>
+		/// Приводит строку к правильному регистру, учитывая двойные имена и дефисы
+		/// </summary>
+		private static string FormatToProperCase(string input)
+		{
+			string[] parts = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+			for (int i = 0; i < parts.Length; i++)
+			{
+				string[] subParts = parts[i].Split('-');
+
+				for (int j = 0; j < subParts.Length; j++)
+				{
+					if (subParts[j].Length > 0)
+					{
+						subParts[j] = char.ToUpper(subParts[j][0], CultureInfo.InvariantCulture) +
+									  subParts[j].Substring(1).ToLower(CultureInfo.InvariantCulture);
+					}
+				}
+
+				parts[i] = string.Join("-", subParts);
+			}
+
+			return string.Join(" ", parts);
 		}
 	}
 }
