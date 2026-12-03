@@ -9,6 +9,7 @@ namespace Lb1
 	/// </summary>
 	public class Person
 	{
+		//TODO: XML
 		// Статический экземпляр генератора случайных чисел
 		private static readonly Random _random = new Random();
 
@@ -37,6 +38,7 @@ namespace Lb1
 		/// </summary>
 		public Person(string firstName, string lastName, int age, Gender gender)
 		{
+			//TODO: {}
 			if (firstName == null) throw new ArgumentNullException(nameof(firstName));
 			if (lastName == null) throw new ArgumentNullException(nameof(lastName));
 			if (age < 0 || age > 150) throw new ArgumentOutOfRangeException(nameof(age));
@@ -55,6 +57,7 @@ namespace Lb1
 			return $"{LastName} {FirstName}, Возраст: {Age}, Пол: {Gender}";
 		}
 
+		//TODO: remove
 		/// <summary>
 		/// Выводит данные о человеке на экран
 		/// </summary>
@@ -85,6 +88,7 @@ namespace Lb1
 
 		/// <summary>
 		/// Создает объект <see cref="Person"/> со случайными данными
+		/// //TODO: RSDN
 		/// Имя и фамилия подбираются в соответствии со случайно выбранным полом
 		/// </summary>
 		public static Person GetRandomPerson()
@@ -95,6 +99,7 @@ namespace Lb1
 
 			if (gender == Gender.Male)
 			{
+				//TODO: RSDN
 				string[] maleFirstNames = { "Иван", "Петр", "Алексей", "Дмитрий" };
 				string[] maleLastNames = { "Иванов", "Петров", "Кузнецов", "Соколов" };
 				firstName = maleFirstNames[_random.Next(maleFirstNames.Length)];
@@ -130,6 +135,7 @@ namespace Lb1
 			return Gender.Male;
 		}
 
+		//TODO: remove
 		/// <summary>
 		/// Запрашивает у пользователя возраст с проверкой корректности ввода
 		/// </summary>
@@ -145,10 +151,12 @@ namespace Lb1
 					return age;
 				}
 
+				//TODO: RSDN
 				Console.WriteLine("Ошибка: введите целое число от 0 до 150 (символы запрещены).");
 			}
 		}
 
+		//TODO: remove
 		/// <summary>
 		/// Запрашивает у пользователя имя или фамилию с проверкой корректности
 		/// </summary>
@@ -166,10 +174,12 @@ namespace Lb1
 				}
 
 				input = input.Trim();
+				//TODO: RSDN
 				bool isValid = input.All(c => char.IsLetter(c) || c == ' ' || c == '-');
 
 				if (!isValid)
 				{
+					//TODO: RSDN
 					Console.WriteLine("Ошибка: разрешены только русские или английские буквы, а также пробел и дефис.");
 					continue;
 				}
@@ -178,6 +188,7 @@ namespace Lb1
 			}
 		}
 
+		//TODO: remove
 		/// <summary>
 		/// Приводит строку к правильному регистру, учитывая двойные имена и дефисы
 		/// </summary>
@@ -193,6 +204,7 @@ namespace Lb1
 				{
 					if (subParts[j].Length > 0)
 					{
+						//TODO: RSDN
 						subParts[j] = char.ToUpper(subParts[j][0], CultureInfo.InvariantCulture) +
 									  subParts[j].Substring(1).ToLower(CultureInfo.InvariantCulture);
 					}

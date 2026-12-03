@@ -23,6 +23,8 @@ namespace Lb1
 		/// </summary>
 		public PersonList()
 		{
+			//TODO: to const
+			//TODO: comments
 			_items = new Person[4]; // Начальная емкость массива
 			_count = 0;
 		}
@@ -77,6 +79,7 @@ namespace Lb1
 		/// Удаляет элемент по указанному индексу
 		/// </summary>
 		/// <param name="index">Индекс удаляемого элемента </param>
+		/// //TODO: RSDN
 		/// <exception cref="ArgumentOutOfRangeException">Выбрасывается, если индекс вне допустимого диапазона </exception>
 		public void RemoveAt(int index)
 		{
@@ -100,11 +103,13 @@ namespace Lb1
 		/// </summary>
 		/// <param name="index">Индекс элемента </param>
 		/// <returns>Объект <see cref="Person"/> </returns>
+		/// //TODO: RSDN
 		/// <exception cref="ArgumentOutOfRangeException">Выбрасывается, если индекс вне допустимого диапазона </exception>
 		public Person GetAt(int index)
 		{
 			if (index < 0 || index >= _count)
 			{
+				//TODO: RSDN
 				throw new ArgumentOutOfRangeException(nameof(index), "Неверный индекс.");
 			}
 			return _items[index];
@@ -138,6 +143,7 @@ namespace Lb1
 		/// </summary>
 		public void Clear()
 		{
+			//TODO: to const
 			_items = new Person[4];
 			_count = 0;
 		}
@@ -166,6 +172,7 @@ namespace Lb1
 		/// </summary>
 		private void Resize()
 		{
+			//TODO: to const
 			int newLength = _items.Length * 2;
 			Person[] newArray = new Person[newLength];
 
