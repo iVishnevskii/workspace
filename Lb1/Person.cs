@@ -7,6 +7,10 @@ namespace Lb1
 	/// </summary>
 	public class Person
 	{
+		// Статический экземпляр Random для генерации случайных данных
+		// Создается один раз на весь класс
+		private static readonly Random _random = new Random();
+
 		/// <summary>
 		/// Возвращает имя человека
 		/// </summary>
@@ -88,6 +92,42 @@ namespace Lb1
 
 			int age = ReadAgeFromConsole();
 			Gender gender = ReadGenderFromConsole();
+
+			return new Person(firstName, lastName, age, gender);
+		}
+
+		/// <summary>
+		/// Создает объект <see cref="Person"/> со случайными данными
+		/// Имя и фамилия подбираются в соответствии со случайно выбранным полом
+		/// </summary>
+		/// <returns>Новый человек со случайными данными</returns>
+		public static Person GetRandomPerson()
+		{
+			// 1. Сначала случайно определяем пол
+			Gender gender = (Gender)_random.Next(2);
+
+			string firstName;
+			string lastName;
+
+			// 2. В зависимости от пола выбираем имя и фамилию из соответствующих массивов
+			if (gender == Gender.Male)
+			{
+				string[] maleFirstNames = { "Иван", "Петр", "Алексей", "Дмитрий" };
+				string[] maleLastNames = { "Иванов", "Петров", "Кузнецов", "Соколов" };
+
+				firstName = maleFirstNames[_random.Next(maleFirstNames.Length)];
+				lastName = maleLastNames[_random.Next(maleLastNames.Length)];
+			}
+			else
+			{
+				string[] femaleFirstNames = { "Анна", "Мария", "Ольга", "Елена" };
+				string[] femaleLastNames = { "Смирнова", "Сидорова", "Попова", "Михайлова" };
+
+				firstName = femaleFirstNames[_random.Next(femaleFirstNames.Length)];
+				lastName = femaleLastNames[_random.Next(femaleLastNames.Length)];
+			}
+
+			int age = _random.Next(18, 81);
 
 			return new Person(firstName, lastName, age, gender);
 		}
