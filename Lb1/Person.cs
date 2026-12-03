@@ -1,73 +1,136 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Lb1
 {
 	/// <summary>
 	/// Представляет данные о человеке
 	/// </summary>
-	public sealed class Person
+	public class Person
 	{
 		/// <summary>
 		/// Возвращает имя человека
 		/// </summary>
-		public string FirstName { get; }
+		public string FirstName { get; private set; }
 
 		/// <summary>
 		/// Возвращает фамилию человека
 		/// </summary>
-		public string LastName { get; }
+		public string LastName { get; private set; }
 
 		/// <summary>
 		/// Возвращает возраст человека
 		/// </summary>
-		public int Age { get; }
+		public int Age { get; private set; }
 
 		/// <summary>
 		/// Возвращает пол человека
 		/// </summary>
-		public Gender Gender { get; }
+		public Gender Gender { get; private set; }
 
 		/// <summary>
 		/// Инициализирует новый экземпляр класса <see cref="Person"/>
 		/// </summary>
-		/// <param name="firstName">Имя человека. Не может быть пустым или null </param>
-		/// <param name="lastName">Фамилия человека. Не может быть пустым или null </param>
-		/// <param name="age">Возраст человека. Не может быть отрицательным.</param>
-		/// <param name="gender">Пол человека.</param>
-		/// <exception cref="ArgumentNullException">Выбрасывается, если имя или фамилия равны null </exception>
-		/// <exception cref="ArgumentOutOfRangeException">Выбрасывается, если возраст меньше нуля </exception>
+		/// <param name="firstName">Имя человека</param>
+		/// <param name="lastName">Фамилия человека</param>
+		/// <param name="age">Возраст человека</param>
+		/// <param name="gender">Пол человека</param>
 		public Person(string firstName, string lastName, int age, Gender gender)
 		{
-			if (firstName == null)
-			{
-				throw new ArgumentNullException(nameof(firstName));
-			}
+			if (firstName == null) throw new ArgumentNullException(nameof(firstName));
+			if (lastName == null) throw new ArgumentNullException(nameof(lastName));
+			if (age < 0 || age > 150) throw new ArgumentOutOfRangeException(nameof(age));
 
-			if (lastName == null)
-			{
-				throw new ArgumentNullException(nameof(lastName));
-			}
-
-			if (age < 0 || age > 150)
-			{
-				throw new ArgumentOutOfRangeException(nameof(age), "Возраст должен быть в диапазоне от 0 до 150 лет.");
-			}
-
-			this.FirstName = firstName;
-			this.LastName = lastName;
-			this.Age = age;
-			this.Gender = gender;
+			FirstName = firstName;
+			LastName = lastName;
+			Age = age;
+			Gender = gender;
 		}
 
 		/// <summary>
 		/// Возвращает строковое представление человека
 		/// </summary>
-		/// <returns>Строка, содержащая фамилию, имя, возраст и пол </returns>
+		/// <returns>Строка с данными о человеке</returns>
 		public override string ToString()
 		{
-			return $"{this.LastName} {this.FirstName}, Возраст: {this.Age}, Пол: {this.Gender}";
+			return $"{LastName} {FirstName}, Возраст: {Age}, Пол: {Gender}";
+		}
+
+		/// <summary>
+		/// Выводит данные о человеке на экран
+		/// </summary>
+		public void PrintToConsole()
+		{
+			Console.WriteLine($"Фамилия: {LastName}");
+			Console.WriteLine($"Имя: {FirstName}");
+			Console.WriteLine($"Возраст: {Age}");
+			Console.WriteLine($"Пол: {Gender}");
+		}
+
+		/// <summary>
+		/// Запрашивает у пользователя данные и создает на их основе нового человека
+		/// </summary>
+		/// <returns>Новый объект <see cref="Person"/></returns>
+		public static Person ReadFromConsole()
+		{
+			string firstName;
+			do
+			{
+				Console.Write("Введите имя: ");
+				firstName = Console.ReadLine() ?? string.Empty;
+			} while (string.IsNullOrWhiteSpace(firstName));
+
+			string lastName;
+			do
+			{
+				Console.Write("Введите фамилию: ");
+				lastName = Console.ReadLine() ?? string.Empty;
+			} while (string.IsNullOrWhiteSpace(lastName));
+
+			int age = ReadAgeFromConsole();
+			Gender gender = ReadGenderFromConsole();
+
+			return new Person(firstName, lastName, age, gender);
+		}
+
+		/// <summary>
+		/// Запрашивает у пользователя возраст с проверкой корректности ввода
+		/// </summary>
+		private static int ReadAgeFromConsole()
+		{
+			while (true)
+			{
+				Console.Write("Введите возраст: ");
+				string? input = Console.ReadLine();
+
+				if (int.TryParse(input, out int age) && age >= 0 && age <= 150)
+				{
+					return age;
+				}
+
+				Console.WriteLine("Ошибка: введите целое число от 0 до 150.");
+			}
+		}
+
+		/// <summary>
+		/// Запрашивает у пользователя пол с проверкой корректности ввода
+		/// </summary>
+		private static Gender ReadGenderFromConsole()
+		{
+			while (true)
+			{
+				Console.Write("Введите пол (M - мужской, F - женский): ");
+				string? input = Console.ReadLine();
+
+				if (input != null)
+				{
+					input = input.Trim().ToUpper();
+
+					if (input == "M") return Gender.Male;
+					if (input == "F") return Gender.Female;
+				}
+
+				Console.WriteLine("Ошибка: введите 'M' или 'F'.");
+			}
 		}
 	}
 }
